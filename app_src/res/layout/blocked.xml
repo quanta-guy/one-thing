@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:background="#10201C" android:fillViewport="true" android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+        android:gravity="center" android:padding="28dp">
+        <ImageView android:layout_width="280dp" android:layout_height="280dp" android:src="@drawable/mood_judging"
+            android:contentDescription="A robot with folded arms"/>
+        <TextView android:id="@+id/left" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp" android:gravity="center" android:textColor="#FFFFFF" android:textSize="30sp" android:textStyle="bold"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+            android:gravity="center" android:textColor="#E9ECEA" android:textSize="17sp" android:text="Focus mode is on. Hold to stop in One Thing whenever you are done."/>
+        <Button android:id="@+id/back" android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="32dp"
+            android:background="@drawable/widget_button" android:textAllCaps="false" android:textColor="#17130A" android:textSize="18sp"
+            android:textStyle="bold" android:text="Back to the village"/>
+    </LinearLayout>
+</ScrollView>

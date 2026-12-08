@@ -1,0 +1,15 @@
+# Your own tasks and plan never belong in the repository
+personal/
+
+# Generated
+habit_tracker/
+*.apk
+__pycache__/
+
+# Large art sources; the cleaned sprites in assets/ are what the build needs
+art/**/*.png
+docs/src/
+
+# Signing
+*.keystore
+*.jks

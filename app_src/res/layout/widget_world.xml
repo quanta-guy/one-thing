@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_card" android:clipToOutline="true">
+    <ImageView android:id="@+id/scene" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:contentDescription="Your town"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+        android:layout_margin="8dp" android:padding="8dp" android:orientation="horizontal" android:gravity="center_vertical"
+        android:background="@drawable/widget_card">
+        <TextView android:id="@+id/task" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:maxLines="2" android:ellipsize="end" android:textColor="#17130A" android:textSize="14sp"
+            android:paddingStart="6dp" android:paddingEnd="8dp"/>
+        <TextView android:id="@+id/go" android:layout_width="wrap_content" android:layout_height="48dp" android:gravity="center"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:background="@drawable/widget_button"
+            android:textColor="#17130A" android:textSize="16sp" android:textStyle="bold"/>
+    </LinearLayout>
+</FrameLayout>

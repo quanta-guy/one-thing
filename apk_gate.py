@@ -1,4 +1,4 @@
-"""Fail closed on the compiled blocker's complete attributes and launcher mode."""
+"""Fail closed: no accessibility service anywhere, and MainActivity stays singleTask."""
 from pathlib import Path
 import re
 import sys
@@ -27,22 +27,6 @@ def attributes(tree):
     return result
 
 
-def check_shield(tree, description):
-    if re.findall(r'^\s*E: ([^\s(]+)', tree, re.M) != ['accessibility-service']:
-        raise ValueError('unexpected blocker element')
-    expected = {
-        'android:accessibilityEventTypes': 0x20,
-        'android:accessibilityFeedbackType': 0x10,
-        'android:notificationTimeout': 100,
-        'android:packageNames': 'com.instagram.android,com.snapchat.android',
-        'android:canRetrieveWindowContent': 0,
-        'android:description': description,
-    }
-    actual = attributes(tree)
-    if actual != expected:
-        raise ValueError(f'unexpected blocker attributes: {actual!r}; expected {expected!r}')
-
-
 def check_main(tree):
     activities = re.findall(r'^(\s*)E: activity\b[^\n]*\n(.*?)(?=^\1(?:E:|N:)|\Z)', tree, re.M | re.S)
     for _, body in activities:
@@ -55,22 +39,23 @@ def check_main(tree):
 
 
 def check_source(root):
-    forbidden = re.compile(r'setServiceInfo|event\.text|getText|getSource|takeScreenshot|dispatchGesture|rootInActiveWindow')
+    forbidden = re.compile(r'AccessibilityService|accessibilityservice|takeScreenshot|dispatchGesture|rootInActiveWindow')
     for path in (root / 'android_src').rglob('*'):
         if path.is_file() and forbidden.search(path.read_text(encoding='utf-8')):
             raise ValueError(f'forbidden accessibility API in {path}')
+    for path in (root / 'app_src' / 'res').rglob('*.xml'):
+        if 'accessibility-service' in path.read_text(encoding='utf-8'):
+            raise ValueError(f'accessibility service config in {path}')
 
 
 if __name__ == '__main__':
     root = Path(__file__).resolve().parent
     check_source(root)
-    if len(sys.argv) == 4:
-        resources = Path(sys.argv[3]).read_text()
-        resource = re.search(r'\b(0x[0-9a-fA-F]+) string/shield_about\b', resources)
-        if not resource:
-            raise ValueError('blocker description resource missing')
-        check_shield(Path(sys.argv[2]).read_text(), '@' + resource[1])
-        check_main(Path(sys.argv[1]).read_text())
-        print('Compiled blocker and singleTask checks passed')
+    if len(sys.argv) == 2:
+        tree = Path(sys.argv[1]).read_text()
+        if 'BIND_ACCESSIBILITY_SERVICE' in tree or 'accessibilityservice' in tree:
+            raise ValueError('the APK declares an accessibility service')
+        check_main(tree)
+        print('No accessibility service; singleTask check passed')
     elif len(sys.argv) != 1:
-        raise SystemExit('Usage: apk_gate.py [manifest-tree shield-tree resources]')
+        raise SystemExit('Usage: apk_gate.py [manifest-tree]')

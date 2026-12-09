@@ -478,10 +478,13 @@ class _SetupPageState extends State<SetupPage> {
         builder: (c) => AlertDialog(
               scrollable: true,
               title: Text(store.shield ? 'Switch the block off?' : 'Switch the block on'),
-              content: const Text('In the next screen, open Installed apps, then One Thing, and use the switch.\n\n'
-                  'This service is told when a window opens in Instagram or Snapchat. '
-                  'It ignores the window\'s text, cannot read the rest of the screen, and is not told about other apps.\n\n'
-                  'Some banking apps refuse to run while any accessibility service is on.'),
+              content: Text(store.shield
+                  ? 'In the next screen, turn off Usage access or Display over other apps for One Thing.'
+                  : 'Two switches, one at a time: Usage access, then Display over other apps. '
+                      'Find One Thing in each list and allow it, then come back and tap here again if needed.\n\n'
+                      'During Focus mode the app checks once a second which app is on screen. '
+                      'If it is Instagram or Snapchat, a block screen covers it. It never reads anything inside an app. '
+                      'No accessibility service is used, so banking and UPI apps keep working.'),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
                 TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Open settings')),

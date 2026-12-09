@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="shield_about">Closes Instagram and Snapchat only in Focus mode, including short breaks. Stop or Done for now ends the block immediately. Ordinary sessions never block apps. It is told when a window opens in Instagram or Snapchat. It ignores the window’s text, cannot read the rest of the screen, and is not told about other apps.</string>
     <string name="blocked_left">Focus mode. Up to %1$d min left.</string>
 </resources>

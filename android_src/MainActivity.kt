@@ -94,7 +94,7 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "shieldSettings" -> {
-                    startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    startActivity(Shield.settings(this))
                     result.success(null)
                 }
                 "pin" -> {

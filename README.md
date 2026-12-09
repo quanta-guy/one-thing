@@ -57,7 +57,7 @@ Both are off until you switch them on. Focus mode works without them.
 
 | What | Where | Good to know |
 |---|---|---|
-| Shut Instagram and Snapchat | Menu > Setup > Block Instagram and Snapchat | Uses an accessibility service. If the switch is greyed out, open Settings > Apps > One Thing > ⋮ > **Allow restricted settings**. Some banking apps refuse to run while any accessibility service is on. Websites are not blocked. |
+| Shut Instagram and Snapchat | Menu > Setup > Block Instagram and Snapchat | Needs **Usage access** and **Display over other apps**; the switch opens each in turn. No accessibility service, so GPay and other UPI apps keep working. The block screen can take about a second to appear. Websites are not blocked. |
 | Silence notifications | Timer icon > Set up | Uses Do Not Disturb. The app cannot read your notifications. |
 
 ## First five minutes
@@ -72,9 +72,9 @@ Both are off until you switch them on. Focus mode works without them.
 
 - **No internet permission.** The app cannot make direct network connections. It can still open other apps and use Android services. No account, no analytics, no ads.
 - **Tasks and the village are stored on the phone, with a voice-input exception:** your phone's speech provider is a separate app with its own network access and may send speech off the phone. The offline preference is only a hint. Backups are off, so uninstalling the app or losing the phone loses your village.
-- **The app blocker** is told when a window opens in Instagram or Snapchat. It ignores the window's text, cannot read the rest of the screen, and is not told about other apps. The current implementation subscribes only to those two packages; Android lets future service code change its subscription.
+- **The app blocker** runs only during Focus mode, with a notification. Once a second it asks Android which app last came to the front, and covers Instagram or Snapchat with a block screen. Usage access lets it see app names and times for all apps, never what is inside them; it keeps nothing.
 - **Reminder privacy:** task-bearing notifications explicitly use private visibility, subject to Android's lock-screen settings. **Menu > Setup > Hide task names in reminders** replaces task names and first steps with general text, including in the town widget. It is off by default.
-- The build rejects unexpected permissions, exported components, changes to the blocker's complete XML attribute list, and the listed screen-reading APIs in Android source. These checks cover the current implementation, not every possible future privacy change.
+- The build rejects unexpected permissions, exported components, any accessibility service, and the listed screen-reading APIs in Android source. These checks cover the current implementation, not every possible future privacy change.
 
 ## Build it yourself
 

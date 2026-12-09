@@ -88,43 +88,21 @@ class SecurityTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate.check_main(broken)
 
-    def test_blocker_gate_compares_every_attribute_and_source_api(self):
-        root = ET.parse(ROOT / 'app_src/res/xml/shield.xml').getroot()
-        values = {key.replace(A, 'android:'): value for key, value in root.attrib.items()}
-        values.update({'android:accessibilityEventTypes': '0x20', 'android:accessibilityFeedbackType': '0x10',
-                       'android:description': '@0x7f100000'})
-        def tree(attrs):
-            return 'E: accessibility-service\n' + '\n'.join(f'  A: {key}={value if value.startswith(("@", "0x")) or value in ("0", "100", "false", "true") else chr(34) + value + chr(34)}' for key, value in attrs.items())
-        gate.check_shield(tree(values), '@0x7f100000')
-        raw = tree(values).replace('=0x20', '=0x20 (Raw: "typeWindowStateChanged")')
-        raw = raw.replace('=100', '=100 (Raw: "100")').replace('=false', '=(type 0x12)0x0')
-        raw = raw.replace('=@0x7f100000', '=@0x7f100000 (Raw: "@string/shield_about")')
-        gate.check_shield(raw, '@0x7f100000')
-        gate.check_shield(raw.replace('android:', 'http://schemas.android.com/apk/res/android:'), '@0x7f100000')
-        self.assertEqual(gate.attributes('  A: android:exported(0x01010010)=(type 0x12)0xffffffff'),
-                         {'android:exported': 1})
-        for key in values:
-            missing = dict(values)
-            del missing[key]
-            with self.assertRaises(ValueError):
-                gate.check_shield(tree(missing), '@0x7f100000')
-        for key, value in [('android:canTakeScreenshot', 'true'), ('android:canPerformGestures', 'true'),
-                           ('android:accessibilityEventTypes', '0x21'), ('android:accessibilityFlags', '0x2'),
-                           ('android:notificationTimeout', '0'), ('android:packageNames', 'other.app'),
-                           ('extra', 'true')]:
-            expanded = dict(values, **{key: value})
-            with self.assertRaises(ValueError):
-                gate.check_shield(tree(expanded), '@0x7f100000')
-        with self.assertRaises(ValueError):
-            gate.check_shield(tree(values) + '\n  A: extra=true', '@0x7f100000')
+    def test_blocker_never_uses_an_accessibility_service(self):
+        # UPI and banking apps refuse to run while a sideloaded accessibility service is on.
         gate.check_source(ROOT)
-        for api in ['setServiceInfo', 'event.text', 'getText', 'getSource', 'takeScreenshot', 'dispatchGesture', 'rootInActiveWindow']:
+        for api in ['AccessibilityService', 'accessibilityservice', 'takeScreenshot', 'dispatchGesture', 'rootInActiveWindow']:
             with tempfile.TemporaryDirectory() as tmp:
                 folder = Path(tmp) / 'android_src'
                 folder.mkdir()
                 (folder / 'bad.kt').write_text(api)
                 with self.assertRaises(ValueError):
                     gate.check_source(Path(tmp))
+        build = (ROOT / 'build.sh').read_text()
+        self.assertNotIn('BIND_ACCESSIBILITY_SERVICE', build)
+        self.assertIn('foregroundServiceType="specialUse"', build)
+        self.assertEqual(gate.attributes('  A: android:exported(0x01010010)=(type 0x12)0xffffffff'),
+                         {'android:exported': 1})
 
     def test_deadlines_never_rearm_from_dart_and_dnd_restore_is_conditional(self):
         main = (ROOT / 'android_src/MainActivity.kt').read_text()

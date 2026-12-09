@@ -68,14 +68,18 @@ if ! grep -q WorldWidget $M; then
   done
 fi
 
+# Shuts Instagram and Snapchat in Focus mode with usage access and a block screen, not an accessibility
+# service, so banking and UPI apps keep working. Rewritten every build so older projects lose the old service.
+rm -f android/app/src/main/res/xml/shield.xml
+perl -0777 -i -pe 's#<service\b(?=[^>]*android:name="[^"]*ShieldService")[^>]*?(?:/>|>.*?</service>)##sg; s#<activity\b(?=[^>]*android:name="[^"]*BlockedActivity")[^>]*?(?:/>|>.*?</activity>)##sg; s#</application>#<service android:name=".ShieldService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Blocks Instagram and Snapchat during a focus session the user started"/></service></application>#' "$M"
+if ! grep -q PACKAGE_USAGE_STATS $M; then
+  sed -i 's#<application#<uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions"/><uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/><application#' $M
+fi
+
+
 # Keep this separate so upgrades of an already-generated project get the third widget too.
 if ! grep -q 'android:name=".NudgeWidget"' $M; then
   sed -i 's#</application>#<receiver android:name=".NudgeWidget" android:exported="false" android:label="Nudge"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_nudge"/></receiver></application>#' $M
-fi
-
-if ! grep -q ShieldService $M; then
-  # Shuts Instagram and Snapchat in Focus mode. Only Android itself can bind the service.
-  sed -i 's#</application>#<service android:name=".ShieldService" android:exported="false" android:label="One Thing: block Instagram and Snapchat" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"><intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter><meta-data android:name="android.accessibilityservice" android:resource="@xml/shield"/></service><activity android:name=".BlockedActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" android:launchMode="singleTask" android:taskAffinity="" android:excludeFromRecents="true"/></application>#' $M
 fi
 
 # Quiet mode uses policy access, never a notification listener. Apply on upgrades too.
@@ -127,16 +131,14 @@ AAPT=$(ls /opt/android-sdk-linux/build-tools/*/aapt2 | tail -1)
 PERMS=$($AAPT dump permissions $APK)
 echo "$PERMS"
 echo "$PERMS" | grep -q POST_NOTIFICATIONS || { echo "BLOCKED: could not read permissions"; exit 1; }
-if echo "$PERMS" | grep '^uses-permission' | grep -vE "'(android.permission.(POST_NOTIFICATIONS|RECEIVE_BOOT_COMPLETED|VIBRATE|USE_EXACT_ALARM|ACCESS_NOTIFICATION_POLICY)|com.vkant.habit_tracker.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)'"; then
+if echo "$PERMS" | grep '^uses-permission' | grep -vE "'(android.permission.(POST_NOTIFICATIONS|RECEIVE_BOOT_COMPLETED|VIBRATE|USE_EXACT_ALARM|ACCESS_NOTIFICATION_POLICY|PACKAGE_USAGE_STATS|SYSTEM_ALERT_WINDOW|FOREGROUND_SERVICE|FOREGROUND_SERVICE_SPECIAL_USE)|com.vkant.habit_tracker.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)'"; then
   echo "BLOCKED: unexpected permission"; exit 1
 fi
 TREE=$($AAPT dump xmltree --file AndroidManifest.xml $APK)
 [ "$(echo "$TREE" | grep -c 'android:exported.*=true')" = 1 ] || { echo "BLOCKED: only the main app may be exported"; exit 1; }
 echo "$TREE" | grep -q 'android:allowBackup.*=false' || { echo "BLOCKED: backups are on"; exit 1; }
-$AAPT dump resources "$APK" > build/gate-resources.txt
-$AAPT dump xmltree --file "$($AAPT dump resources $APK | grep -A1 ' xml/shield$' | grep -o 'res/[^ ]*')" "$APK" > build/gate-shield.txt
 printf '%s\n' "$TREE" > build/gate-manifest.txt
-python3 ../apk_gate.py build/gate-manifest.txt build/gate-shield.txt build/gate-resources.txt
+python3 ../apk_gate.py build/gate-manifest.txt
 if echo "$TREE" | grep -q 'android:debuggable.*=true'; then echo "BLOCKED: debuggable"; exit 1; fi
 echo "Privacy checks passed"
 if [ "${PERSONAL:-0}" = 1 ]; then
